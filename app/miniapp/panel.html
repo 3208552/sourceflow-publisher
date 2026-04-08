@@ -1,0 +1,503 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت ربات</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-1: #0a1e3a;
+      --bg-2: #133b6f;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #5b6475;
+      --accent: #1565c0;
+      --danger: #c62828;
+      --ok: #2e7d32;
+      --line: #d8e2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Vazirmatn", "IRANSansX", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,0.15), transparent 36%),
+        radial-gradient(circle at 86% 0%, rgba(255,255,255,0.12), transparent 42%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hero {
+      color: #fff;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(3px);
+      background: linear-gradient(130deg, rgba(0, 0, 0, 0.25), rgba(255,255,255,0.08));
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .hero p {
+      margin: 6px 0 0 0;
+      color: #dbe9ff;
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(2, 28, 73, 0.08);
+      padding: 12px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    input, textarea, button {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid #c8d7ee;
+      font-size: 14px;
+    }
+
+    input, textarea {
+      flex: 1;
+      padding: 9px 10px;
+      min-width: 120px;
+      background: #f8fbff;
+    }
+
+    textarea { min-height: 90px; resize: vertical; }
+
+    button {
+      padding: 9px 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    button.danger { background: var(--danger); }
+    button.soft { background: #1f3f6b; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-left: 6px;
+      color: #fff;
+      background: #394b67;
+    }
+
+    .badge.ok { background: var(--ok); }
+    .badge.warn { background: #ef6c00; }
+
+    .list {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      background: #f5f8ff;
+      border: 1px solid #dce8fb;
+      font-size: 13px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ok-text { color: var(--ok); }
+    .err-text { color: var(--danger); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 19px; }
+      .card h2 { font-size: 15px; }
+      .row { flex-direction: column; align-items: stretch; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>پنل مدیریت مینی‌اپ</h1>
+      <p>مدیریت سریع ربات و کانال <b>__CHANNEL_TAG__</b> | <a href="__CHANNEL_URL__" target="_blank" style="color:#fff">مشاهده کانال</a></p>
+      <p id="whoami">در حال احراز هویت...</p>
+      <p style="margin-top:4px;font-size:11px;opacity:0.9;">URL: __MINIAPP_URL__</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>عملیات فوری</h2>
+        <div class="meta">اجرای دستی عملیات‌ها برای مدیریت لحظه‌ای</div>
+        <div class="row">
+          <button onclick="runAction('alert_now')">رصد هشدار فوری</button>
+          <button onclick="runAction('collect_now')" class="soft">جمع‌آوری کامل</button>
+        </div>
+        <div class="row">
+          <button onclick="runAction('hourly_now')">گزارش ساعتی</button>
+          <button onclick="runAction('daily_now')" class="soft">گزارش ۲۴ ساعته</button>
+        </div>
+        <div class="status" id="actionStatus"></div>
+      </article>
+
+      <article class="card">
+        <h2>موضوعات خبر</h2>
+        <div class="meta">افزودن/حذف سریع فیلترهای موضوعی</div>
+        <div class="row">
+          <input id="topicInput" placeholder="موضوع جدید" />
+          <button onclick="addTopic()">افزودن</button>
+        </div>
+        <div class="list" id="topicsList"></div>
+      </article>
+
+      <article class="card">
+        <h2>تنظیم بازه‌ها</h2>
+        <div class="meta">تعیین بازه رصد و گزارش</div>
+        <div class="row">
+          <input id="intervalKey" placeholder="fast|poll|hourly|daily_hour|fast_enabled" />
+          <input id="intervalValue" placeholder="مقدار" />
+          <button onclick="setIntervalConfig()">ثبت</button>
+        </div>
+        <div class="status" id="scheduleStatus"></div>
+        <div class="list" id="scheduleList"></div>
+      </article>
+
+      <article class="card">
+        <h2>مقصد انتشار</h2>
+        <div class="meta">ارسال خودکار خبر به کانال/گروه</div>
+        <div class="row">
+          <input id="targetInput" placeholder="@channel یا -100..." />
+          <button onclick="addTarget()">افزودن مقصد</button>
+        </div>
+        <div class="list" id="targetsList"></div>
+      </article>
+
+      <article class="card" id="adminsCard">
+        <h2>مدیریت ادمین‌ها <span class="badge warn">فقط سوپرادمین</span></h2>
+        <div class="row">
+          <input id="adminUserId" placeholder="User ID" />
+          <button onclick="addAdmin()">افزودن ادمین</button>
+        </div>
+        <div class="list" id="adminsList"></div>
+      </article>
+
+      <article class="card">
+        <h2>برادکست</h2>
+        <div class="meta">ارسال پیام همگانی به کاربران ربات و کانال</div>
+        <textarea id="broadcastText" placeholder="متن پیام..."></textarea>
+        <div class="row">
+          <button onclick="sendBroadcast()">ارسال همگانی</button>
+          <button onclick="refreshState()" class="soft">بازخوانی</button>
+        </div>
+        <div class="status" id="broadcastStatus"></div>
+      </article>
+
+      <article class="card">
+        <h2>جستجو</h2>
+        <div class="meta">جستجو در خبرهای ذخیره‌شده</div>
+        <div class="row">
+          <input id="searchQuery" placeholder="عبارت جستجو" />
+          <button onclick="searchNews()">جستجو</button>
+        </div>
+        <div class="list" id="searchResults"></div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#0a1e3a');
+      tg.setBackgroundColor('#0a1e3a');
+    }
+
+    const qs = new URLSearchParams(location.search);
+    const hs = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    let initData =
+      tg?.initData ||
+      qs.get('init_data') ||
+      qs.get('tgWebAppData') ||
+      hs.get('init_data') ||
+      hs.get('tgWebAppData') ||
+      '';
+    let stateCache = null;
+
+    function el(id) { return document.getElementById(id); }
+
+    function setStatus(nodeId, text, ok = true) {
+      const node = el(nodeId);
+      node.className = 'status ' + (ok ? 'ok-text' : 'err-text');
+      node.textContent = text;
+    }
+
+    async function callApi(path, payload = {}) {
+      if (!initData) {
+        throw new Error('init_data_empty');
+      }
+      payload.init_data = initData;
+      const res = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          const body = await res.json();
+          if (body?.reason) msg = body.reason;
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      return await res.json();
+    }
+
+    function topicRow(topic) {
+      const wrap = document.createElement('div');
+      wrap.className = 'item';
+      wrap.innerHTML = `<span>${topic}</span><button class="danger">حذف</button>`;
+      wrap.querySelector('button').onclick = () => removeTopic(topic);
+      return wrap;
+    }
+
+    function adminRow(admin) {
+      const wrap = document.createElement('div');
+      wrap.className = 'item';
+      const identity = admin.username ? '@' + admin.username : (admin.first_name || 'ادمین');
+      wrap.innerHTML = `<span>${admin.user_id} | ${identity}</span><button class="danger">حذف</button>`;
+      wrap.querySelector('button').onclick = () => removeAdmin(admin.user_id);
+      return wrap;
+    }
+
+    function targetRow(target) {
+      const wrap = document.createElement('div');
+      wrap.className = 'item';
+      wrap.innerHTML = `<span>${target}</span><button class="danger">حذف</button>`;
+      wrap.querySelector('button').onclick = () => removeTarget(target);
+      return wrap;
+    }
+
+    function scheduleItems(schedule) {
+      return [
+        `هشدار سریع فعال: ${schedule.fast_alert_enabled ? 'بله' : 'خیر'}`,
+        `بازه هشدار سریع: ${schedule.fast_alert_interval_seconds} ثانیه`,
+        `بازه جمع‌آوری: ${schedule.poll_interval_minutes} دقیقه`,
+        `بازه گزارش: ${schedule.hourly_report_minutes} دقیقه`,
+        `ساعت گزارش روزانه: ${String(schedule.daily_report_hour).padStart(2, '0')}:00`,
+      ];
+    }
+
+    async function refreshState() {
+      const me = await callApi('/api/me');
+      const state = await callApi('/api/state');
+      stateCache = state;
+
+      const roleBadge = me.is_super_admin ? '<span class="badge ok">سوپرادمین</span>' : '<span class="badge">ادمین</span>';
+      const identity = me.user.username ? '@' + me.user.username : (me.user.first_name || 'Admin');
+      el('whoami').innerHTML = `کاربر: <b>${identity}</b> ${roleBadge}`;
+
+      const topicsList = el('topicsList');
+      topicsList.innerHTML = '';
+      (state.topics || []).forEach((t) => topicsList.appendChild(topicRow(t)));
+
+      const adminsCard = el('adminsCard');
+      adminsCard.classList.toggle('hidden', !state.can_manage_admins);
+      if (state.can_manage_admins) {
+        const adminsList = el('adminsList');
+        adminsList.innerHTML = '';
+        (state.helper_admins || []).forEach((a) => adminsList.appendChild(adminRow(a)));
+      }
+
+      const targetsList = el('targetsList');
+      targetsList.innerHTML = '';
+      (state.targets || []).forEach((target) => targetsList.appendChild(targetRow(target)));
+
+      const scheduleList = el('scheduleList');
+      scheduleList.innerHTML = '';
+      scheduleItems(state.schedule || {}).forEach((line) => {
+        const row = document.createElement('div');
+        row.className = 'item';
+        row.innerHTML = `<span>${line}</span>`;
+        scheduleList.appendChild(row);
+      });
+
+      setStatus('actionStatus', 'وضعیت بروزرسانی شد');
+    }
+
+    async function addTopic() {
+      const keyword = el('topicInput').value.trim();
+      if (!keyword) return;
+      await callApi('/api/topic/add', { keyword });
+      el('topicInput').value = '';
+      await refreshState();
+    }
+
+    async function removeTopic(keyword) {
+      await callApi('/api/topic/remove', { keyword });
+      await refreshState();
+    }
+
+    async function addAdmin() {
+      const userId = Number(el('adminUserId').value.trim());
+      if (!userId) return;
+      await callApi('/api/admin/add', { user_id: userId });
+      el('adminUserId').value = '';
+      await refreshState();
+    }
+
+    async function addTarget() {
+      const target = el('targetInput').value.trim();
+      if (!target) return;
+      await callApi('/api/target/add', { target });
+      el('targetInput').value = '';
+      await refreshState();
+    }
+
+    async function removeTarget(target) {
+      await callApi('/api/target/remove', { target });
+      await refreshState();
+    }
+
+    async function setIntervalConfig() {
+      const key = el('intervalKey').value.trim();
+      const value = el('intervalValue').value.trim();
+      if (!key || !value) {
+        setStatus('scheduleStatus', 'key/value لازم است', false);
+        return;
+      }
+      try {
+        await callApi('/api/schedule/set', { key, value });
+        setStatus('scheduleStatus', 'بازه با موفقیت ثبت شد');
+        await refreshState();
+      } catch (e) {
+        setStatus('scheduleStatus', `خطا: ${e.message}`, false);
+      }
+    }
+
+    async function removeAdmin(userId) {
+      await callApi('/api/admin/remove', { user_id: userId });
+      await refreshState();
+    }
+
+    async function runAction(name) {
+      try {
+        await callApi('/api/action', { name });
+        setStatus('actionStatus', `عملیات ${name} شروع شد`);
+      } catch (e) {
+        setStatus('actionStatus', `خطا: ${e.message}`, false);
+      }
+    }
+
+    async function sendBroadcast() {
+      const text = el('broadcastText').value.trim();
+      if (!text) {
+        setStatus('broadcastStatus', 'متن پیام خالی است', false);
+        return;
+      }
+      try {
+        await callApi('/api/broadcast', { text });
+        el('broadcastText').value = '';
+        setStatus('broadcastStatus', 'ارسال همگانی شروع شد');
+      } catch (e) {
+        setStatus('broadcastStatus', `خطا: ${e.message}`, false);
+      }
+    }
+
+    async function searchNews() {
+      const query = el('searchQuery').value.trim();
+      if (!query) return;
+      try {
+        const res = await callApi('/api/search', { query, limit: 10 });
+        const box = el('searchResults');
+        box.innerHTML = '';
+        (res.results || []).forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'item';
+          row.innerHTML = `<span>${idx + 1}. ${item.title}<br><small>${item.source} | ${item.published_at_shamsi}</small></span>`;
+          box.appendChild(row);
+        });
+        if (!res.results || !res.results.length) {
+          const row = document.createElement('div');
+          row.className = 'item';
+          row.textContent = 'نتیجه‌ای پیدا نشد';
+          box.appendChild(row);
+        }
+      } catch (e) {
+        const box = el('searchResults');
+        box.innerHTML = '';
+        const row = document.createElement('div');
+        row.className = 'item';
+        row.textContent = `خطا: ${e.message}`;
+        box.appendChild(row);
+      }
+    }
+
+    (async () => {
+      try {
+        await refreshState();
+      } catch (e) {
+        el('whoami').textContent = `احراز هویت انجام نشد (${e.message}). مینی‌اپ را فقط از داخل ربات باز کنید.`;
+        setStatus('actionStatus', `خطا: ${e.message}`, false);
+      }
+    })();
+  </script>
+</body>
+</html>

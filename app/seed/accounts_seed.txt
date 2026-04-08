@@ -1,0 +1,29 @@
+International newsrooms
+@Reuters
+@AP
+@BBCWorld
+@SkyNews
+
+Regional outlets
+@AlMonitor
+@The_NewArab
+@MiddleEastEye
+@ArabNews
+
+OSINT and military analysis
+@Osinttechnical
+@sentdefender
+@clashreport
+@GeoConfirmed
+
+Think tanks and research
+@ChathamHouse
+@BrookingsInst
+@CFR_org
+@AtlanticCouncil
+
+Iran and regional affairs
+@IranIntl_En
+@KianSharifi
+@JasonMBrodsky
+@AliVaez

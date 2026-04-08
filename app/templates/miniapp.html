@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SourceFlow Publisher</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #eef3fa;
+      --panel: rgba(255, 255, 255, 0.94);
+      --card: #ffffff;
+      --ink: #10203a;
+      --muted: #60708a;
+      --line: #cad6e8;
+      --accent: #193153;
+      --accent-soft: #dde8f8;
+      --accent-strong: #0f213d;
+      --ok: #25694d;
+      --ok-soft: #dff2e8;
+      --warn: #9a671a;
+      --warn-soft: #fff2dd;
+      --shadow: 0 18px 40px rgba(16, 34, 62, 0.12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(25, 49, 83, 0.14), transparent 24%),
+        linear-gradient(180deg, #f9fbff 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero,
+    .panel,
+    .metric,
+    .category-card,
+    .account-card,
+    .recent-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero,
+    .panel {
+      padding: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1,
+    .panel h2 {
+      margin: 0;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+    }
+
+    .hero p,
+    .panel p,
+    .help,
+    .meta,
+    .status {
+      color: var(--muted);
+      line-height: 1.85;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      font-size: 14px;
+    }
+
+    .toolbar,
+    .metrics,
+    .grid,
+    .filters,
+    .actions,
+    .category-grid,
+    .account-grid,
+    .recent-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .toolbar,
+    .metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid {
+      grid-template-columns: minmax(0, 1.06fr) minmax(260px, 0.94fr);
+      align-items: start;
+    }
+
+    .filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 14px;
+    }
+
+    .category-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 14px;
+    }
+
+    .account-grid,
+    .recent-grid {
+      margin-top: 14px;
+    }
+
+    .metric {
+      padding: 14px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    label.field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label.field span {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 12px 13px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    button {
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    button.soft {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border-color: rgba(25, 49, 83, 0.15);
+    }
+
+    button.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #e1bf88;
+    }
+
+    .guide {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(25, 49, 83, 0.09);
+      background: linear-gradient(180deg, rgba(221, 232, 248, 0.6), rgba(255,255,255,0.94));
+    }
+
+    .guide strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: var(--accent-strong);
+    }
+
+    .guide p {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid #d1dceb;
+      background: #f3f7fc;
+    }
+
+    .badge.ok {
+      background: var(--ok-soft);
+      border-color: #b9dcc9;
+      color: var(--ok);
+    }
+
+    .badge.warn {
+      background: var(--warn-soft);
+      border-color: #e4c48f;
+      color: var(--warn);
+    }
+
+    .category-card,
+    .account-card,
+    .recent-card {
+      padding: 14px;
+    }
+
+    .category-card.active {
+      border-color: rgba(25, 49, 83, 0.32);
+      background: linear-gradient(180deg, rgba(221, 232, 248, 0.76), rgba(255,255,255,0.98));
+    }
+
+    .category-card h3,
+    .account-card h3,
+    .recent-card h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .account-card .meta,
+    .recent-card .meta {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 12px;
+    }
+
+    .status {
+      min-height: 22px;
+      font-size: 13px;
+    }
+
+    .status.warn {
+      color: var(--warn);
+    }
+
+    .empty {
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px dashed var(--line);
+      background: rgba(255,255,255,0.78);
+      color: var(--muted);
+      line-height: 1.9;
+    }
+
+    a.inline-link {
+      color: var(--accent-strong);
+      text-decoration: underline;
+      font-weight: 700;
+    }
+
+    @media (max-width: 780px) {
+      .toolbar,
+      .metrics,
+      .grid,
+      .filters,
+      .category-grid,
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">مرکز کنترل نشر کانال</div>
+      <h1>SourceFlow Publisher</h1>
+      <p id="identity">در حال دریافت اطلاعات دسترسی...</p>
+      <div class="guide">
+        <strong>راهنمای سریع</strong>
+        <p>در این پنل داخل خود بات، اول دسته یا اکانت را انتخاب می‌کنی، بعد فقط با یک لمس اجازه‌ی نشر آن به کانال را روشن یا خاموش می‌کنی.</p>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <button id="runPipelineBtn">دریافت خبرهای تازه</button>
+      <button id="syncAccountsBtn" class="secondary">همگام‌سازی منابع</button>
+      <button id="openChannelBtn" class="soft">باز کردن کانال</button>
+      <button id="openAdminBtn" class="soft">باز کردن پنل وب</button>
+    </section>
+
+    <section class="metrics">
+      <article class="metric">
+        <span>کل منابع</span>
+        <strong id="accountsTotal">-</strong>
+      </article>
+      <article class="metric">
+        <span>مجاز برای نشر</span>
+        <strong id="publishEnabledTotal">-</strong>
+      </article>
+      <article class="metric">
+        <span>آماده‌ی انتشار</span>
+        <strong id="tweetsReady">-</strong>
+      </article>
+      <article class="metric">
+        <span>منتشرشده</span>
+        <strong id="tweetsPublished">-</strong>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>انتخاب منابع قابل نشر</h2>
+        <p>فیلتر را روی دسته یا وضعیت دلخواه بگذار. بعد از آن، دسته یا اکانت‌هایی را که باید به کانال راه داشته باشند روشن کن.</p>
+
+        <div class="filters">
+          <label class="field">
+            <span>جست‌وجوی منبع</span>
+            <input id="sourceSearch" placeholder="مثلاً telegraph یا osint">
+          </label>
+          <label class="field">
+            <span>فیلتر دسته</span>
+            <select id="categoryFilter">
+              <option value="">همه دسته‌ها</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>نمایش منابع</span>
+            <select id="statusFilter">
+              <option value="all">همه منابع</option>
+              <option value="publish_enabled">فقط مجاز برای نشر</option>
+              <option value="publish_disabled">فقط خارج از نشر</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>نتیجه</span>
+            <div id="resultSummary" class="empty">بعد از بارگذاری، خلاصه‌ی فهرست اینجا نمایش داده می‌شود.</div>
+          </label>
+        </div>
+
+        <div id="categoryList" class="category-grid">
+          <div class="empty">در حال خواندن دسته‌های منابع...</div>
+        </div>
+
+        <div id="accountList" class="account-grid">
+          <div class="empty">در حال خواندن اکانت‌ها...</div>
+        </div>
+        <div id="actionStatus" class="status"></div>
+      </article>
+
+      <article class="panel">
+        <h2>آخرین آیتم‌ها</h2>
+        <p>مرور سریع آخرین توییت‌های پردازش‌شده و وضعیت فعلی آن‌ها.</p>
+        <div id="recentList" class="recent-grid">
+          <div class="empty">در حال بارگذاری آخرین آیتم‌ها...</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#eef3fa');
+      tg.setBackgroundColor('#eef3fa');
+    }
+
+    const qs = new URLSearchParams(location.search);
+    const hs = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    const initData =
+      tg?.initData ||
+      qs.get('init_data') ||
+      qs.get('tgWebAppData') ||
+      hs.get('init_data') ||
+      hs.get('tgWebAppData') ||
+      '';
+    const accessToken =
+      qs.get('access_token') ||
+      qs.get('miniapp_token') ||
+      hs.get('access_token') ||
+      hs.get('miniapp_token') ||
+      '';
+
+    const state = {
+      bootstrap: null,
+      accounts: [],
+      categories: [],
+    };
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>\"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[char]));
+    }
+
+    function setStatus(text, isError = false) {
+      const node = el('actionStatus');
+      node.textContent = text;
+      node.className = 'status' + (isError ? ' warn' : '');
+    }
+
+    async function callApi(path, payload = {}) {
+      const response = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...payload,
+          init_data: initData,
+          tgWebAppData: initData,
+          access_token: accessToken,
+        }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(body.detail || `HTTP ${response.status}`);
+      }
+      return body;
+    }
+
+    function normalizeText(value) {
+      return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+
+    function renderBadge(text, tone = '') {
+      return `<span class="badge ${tone}">${escapeHtml(text)}</span>`;
+    }
+
+    function openExternal(url) {
+      if (!url) {
+        setStatus('لینک این بخش هنوز در تنظیمات ثبت نشده است.', true);
+        return;
+      }
+      if (tg?.openLink) {
+        tg.openLink(url);
+        return;
+      }
+      window.open(url, '_blank', 'noopener');
+    }
+
+    function populateCategoryFilter() {
+      const node = el('categoryFilter');
+      const current = node.value || '';
+      const options = [`<option value="">همه دسته‌ها</option>`].concat(
+        state.categories.map((item) => `<option value="${escapeHtml(item.label)}">${escapeHtml(item.label)}</option>`)
+      );
+      node.innerHTML = options.join('');
+      const valid = new Set(state.categories.map((item) => String(item.label || '')));
+      node.value = current && valid.has(current) ? current : '';
+    }
+
+    function filteredAccounts() {
+      const query = normalizeText(el('sourceSearch').value);
+      const category = el('categoryFilter').value;
+      const status = el('statusFilter').value;
+      return state.accounts.filter((account) => {
+        if (category && account.category_label !== category) {
+          return false;
+        }
+        if (status === 'publish_enabled' && !account.publish_enabled) {
+          return false;
+        }
+        if (status === 'publish_disabled' && account.publish_enabled) {
+          return false;
+        }
+        if (!query) {
+          return true;
+        }
+        const haystack = normalizeText([
+          account.handle,
+          account.category_label,
+          account.display_name,
+          account.author_name,
+          account.author_summary,
+        ].filter(Boolean).join(' '));
+        return haystack.includes(query);
+      });
+    }
+
+    function renderCategories() {
+      const box = el('categoryList');
+      const selected = el('categoryFilter').value;
+      if (!state.categories.length) {
+        box.innerHTML = '<div class="empty">هنوز دسته‌ای ثبت نشده است.</div>';
+        return;
+      }
+      box.innerHTML = state.categories.map((row) => `
+        <article class="category-card ${selected === row.label ? 'active' : ''}">
+          <h3>${escapeHtml(row.label)}</h3>
+          <div class="badges">
+            ${renderBadge(`کل اکانت‌ها: ${row.total}`)}
+            ${renderBadge(`مجاز برای نشر: ${row.publish_enabled}`, row.publish_enabled ? 'ok' : 'warn')}
+            ${renderBadge(`دریافت فعال: ${row.scrape_enabled}`, row.scrape_enabled ? 'ok' : 'warn')}
+          </div>
+          <div class="actions">
+            <button class="secondary" onclick='selectCategory(${JSON.stringify(row.label || "")})'>نمایش این دسته</button>
+            <button onclick='toggleCategoryPublish(${JSON.stringify(row.label || "")}, true)'>نشر همه روشن</button>
+          </div>
+          <div class="actions">
+            <button class="warn" onclick='toggleCategoryPublish(${JSON.stringify(row.label || "")}, false)'>نشر همه خاموش</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderAccounts() {
+      const box = el('accountList');
+      const rows = filteredAccounts();
+      const searchQuery = normalizeText(el('sourceSearch').value);
+      const selectedCategory = el('categoryFilter').value;
+      const selectedStatus = el('statusFilter').value;
+      const shouldLimit = !searchQuery && !selectedCategory && selectedStatus === 'all' && rows.length > 60;
+      const visible = shouldLimit ? rows.slice(0, 60) : rows;
+      el('resultSummary').textContent = shouldLimit
+        ? `برای سبک ماندن پنل، فعلاً ${visible.length} منبع اول از ${rows.length} منبع نمایش داده می‌شود.`
+        : `در حال نمایش ${visible.length} منبع از ${state.accounts.length} منبع`;
+      if (!visible.length) {
+        box.innerHTML = '<div class="empty">منبعی با این فیلتر پیدا نشد.</div>';
+        return;
+      }
+      box.innerHTML = visible.map((row) => `
+        <article class="account-card">
+          <h3>${escapeHtml(row.display_name || row.author_name || `@${row.handle}`)}</h3>
+          <div class="meta">@${escapeHtml(row.handle)} | ${escapeHtml(row.category_label || 'بدون دسته')}</div>
+          <div class="badges">
+            ${renderBadge(row.publish_enabled ? 'اجازه‌ی نشر روشن است' : 'اجازه‌ی نشر خاموش است', row.publish_enabled ? 'ok' : 'warn')}
+            ${renderBadge(row.enabled ? 'دریافت فعال است' : 'دریافت متوقف است', row.enabled ? 'ok' : 'warn')}
+          </div>
+          <div class="meta">${escapeHtml(row.author_summary || 'برای این منبع هنوز معرفی حرفه‌ای ثبت نشده است.')}</div>
+          <div class="actions">
+            <button onclick="toggleAccountPublish(${row.id}, ${row.publish_enabled ? 'false' : 'true'})">
+              ${row.publish_enabled ? 'توقف نشر' : 'اجازه‌ی نشر'}
+            </button>
+            <button class="secondary" onclick='selectCategory(${JSON.stringify(row.category_label || "")})'>رفتن به دسته</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderRecent(rows) {
+      const box = el('recentList');
+      if (!rows.length) {
+        box.innerHTML = '<div class="empty">هنوز آیتمی برای نمایش ثبت نشده است.</div>';
+        return;
+      }
+      box.innerHTML = rows.map((row) => `
+        <article class="recent-card">
+          <h3>${escapeHtml(row.handle || 'منبع')}</h3>
+          <div class="badges">
+            ${row.category ? renderBadge(row.category) : ''}
+            ${renderBadge(row.status || 'نامشخص')}
+          </div>
+          <div class="meta">${escapeHtml(row.text || '')}</div>
+          ${row.link ? `<a class="inline-link" href="${escapeHtml(row.link)}" target="_blank" rel="noopener">مشاهده منبع</a>` : ''}
+        </article>
+      `).join('');
+    }
+
+    function renderCatalog() {
+      populateCategoryFilter();
+      renderCategories();
+      renderAccounts();
+    }
+
+    async function refresh() {
+      if (!initData && !accessToken) {
+        el('identity').textContent = 'این پنل را باید از داخل خود بات باز کنی.';
+        setStatus('اطلاعات دسترسی مینی‌اپ موجود نیست.', true);
+        return;
+      }
+
+      const payload = await callApi('/api/miniapp/bootstrap');
+      state.bootstrap = payload;
+      state.categories = payload.accounts.categories || [];
+      state.accounts = payload.accounts.items || [];
+
+      const name = payload.user.username ? `@${payload.user.username}` : (payload.user.first_name || 'کاربر');
+      const role = payload.user.is_super_admin ? 'سوپرادمین' : 'کاربر ویژه';
+      el('identity').textContent = `${name} | ${role}`;
+
+      el('accountsTotal').textContent = payload.accounts.total || 0;
+      el('publishEnabledTotal').textContent = payload.accounts.publish_enabled || 0;
+      el('tweetsReady').textContent = payload.analytics.tweets_ready || 0;
+      el('tweetsPublished').textContent = payload.analytics.tweets_published || 0;
+
+      renderCatalog();
+      renderRecent(payload.recent_items || []);
+      setStatus(`مسیر منابع: ${payload.accounts.seed_path}`);
+    }
+
+    async function refreshCatalogOnly() {
+      const payload = await callApi('/api/miniapp/account-catalog');
+      state.categories = payload.categories || [];
+      state.accounts = payload.items || [];
+      el('accountsTotal').textContent = payload.summary?.total || 0;
+      el('publishEnabledTotal').textContent = payload.summary?.publish_enabled || 0;
+      renderCatalog();
+    }
+
+    function selectCategory(label = '') {
+      el('categoryFilter').value = label || '';
+      renderCatalog();
+    }
+
+    async function toggleAccountPublish(accountId, publishEnabled) {
+      try {
+        setStatus('در حال به‌روزرسانی منبع...');
+        await callApi('/api/miniapp/account-publish-toggle', {
+          account_id: accountId,
+          publish_enabled: publishEnabled,
+        });
+        setStatus(publishEnabled ? 'اجازه‌ی نشر این منبع فعال شد.' : 'اجازه‌ی نشر این منبع خاموش شد.');
+        await refreshCatalogOnly();
+      } catch (error) {
+        setStatus(`خطا در به‌روزرسانی منبع: ${error.message}`, true);
+      }
+    }
+
+    async function toggleCategoryPublish(categoryLabel, publishEnabled) {
+      try {
+        setStatus('در حال به‌روزرسانی دسته...');
+        await callApi('/api/miniapp/category-publish-toggle', {
+          category_label: categoryLabel,
+          publish_enabled: publishEnabled,
+        });
+        setStatus(
+          publishEnabled
+            ? `نشر همه منابع دسته «${categoryLabel}» فعال شد.`
+            : `نشر همه منابع دسته «${categoryLabel}» خاموش شد.`
+        );
+        await refreshCatalogOnly();
+      } catch (error) {
+        setStatus(`خطا در به‌روزرسانی دسته: ${error.message}`, true);
+      }
+    }
+
+    async function runPipeline() {
+      try {
+        setStatus('در حال اجرای پایپلاین...');
+        const payload = await callApi('/api/miniapp/run-pipeline');
+        setStatus(payload.mode === 'celery' ? `پایپلاین در صف قرار گرفت. Task ID: ${payload.task_id}` : 'پایپلاین مستقیم اجرا شد.');
+        await refresh();
+      } catch (error) {
+        setStatus(`خطا در اجرای پایپلاین: ${error.message}`, true);
+      }
+    }
+
+    async function syncAccounts() {
+      try {
+        setStatus('در حال همگام‌سازی منابع...');
+        const payload = await callApi('/api/miniapp/sync-accounts');
+        setStatus(`همگام‌سازی انجام شد. ${payload.seeded || 0} منبع جدید اضافه شد.`);
+        await refresh();
+      } catch (error) {
+        setStatus(`خطا در همگام‌سازی: ${error.message}`, true);
+      }
+    }
+
+    el('runPipelineBtn').addEventListener('click', runPipeline);
+    el('syncAccountsBtn').addEventListener('click', syncAccounts);
+    el('openChannelBtn').addEventListener('click', () => openExternal(state.bootstrap?.links?.channel_url));
+    el('openAdminBtn').addEventListener('click', () => openExternal(state.bootstrap?.links?.admin_url));
+    el('sourceSearch').addEventListener('input', renderCatalog);
+    el('categoryFilter').addEventListener('change', renderCatalog);
+    el('statusFilter').addEventListener('change', renderCatalog);
+
+    refresh().catch((error) => {
+      el('identity').textContent = 'احراز هویت مینی‌اپ انجام نشد.';
+      setStatus(error.message, true);
+    });
+  </script>
+</body>
+</html>
